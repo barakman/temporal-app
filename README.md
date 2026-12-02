@@ -148,7 +148,7 @@ poetry run python -m exercise.worker             # worker
 poetry run python -m exercise.client hello world # temporal client
 ```
 
-The client prints the progress updates to stderr and the final result to stdout.
+The client prints any status message to stderr, and the final result to stdout.
 
 ## Testing
 
