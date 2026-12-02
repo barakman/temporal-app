@@ -40,6 +40,8 @@ This file describes the solution to the assignment given in [ASSIGNMENT.md](ASSI
                                                └───────────────────────┘
 ```
 
+Components:
+
 - **Temporal Client** starts one workflow per run.
   While waiting for the result, it prints the progress.
   When the workflow finishes, it prints the final result.
@@ -68,7 +70,7 @@ The workflow then completes, and the temporal server returns the final result to
 A progress query takes a shorter path: the server passes it to the worker (step 1), and the
 workflow's answer goes back the same way (step 2), without being recorded in the history.
 
-### Summary
+Summary:
 
 The workflow must be deterministic in order for a worker to be able to rebuild it after a crash.
 The worker can rebuild it by replaying its code against its history, recorded in the temporal server.
@@ -122,13 +124,22 @@ passed to the client, or using environment variables (or a combination of both).
 I have kept them as constants in the code, under the assumption that system
 configurability is not within the primary focus of this assignment.
 
-## Running
+## Prerequisites
 
-Prerequisites:
 - [Temporal CLI](https://docs.temporal.io/cli)
-- Poetry (`poetry install`)
+- [Poetry](https://python-poetry.org/)
 
-From the root folder, start each process in a dedicated terminal:
+## Installation
+
+From the root folder, install the project's Python dependencies:
+
+```bash
+poetry install
+```
+
+## Execution
+
+From the root folder, run each command in its own terminal, in this order:
 
 ```bash
 temporal server start-dev                        # temporal server
@@ -139,12 +150,16 @@ poetry run python -m exercise.client hello world # temporal client
 
 The client prints the progress updates to stderr and the final result to stdout.
 
-## Tests
+## Testing
+
+From the root folder, run any of these commands:
 
 ```bash
 poetry run pytest             # all tests except the system test; starts a temporal server
 poetry run pytest -m system   # only the system test; ports 7233 and 8000 must be free
 ```
+
+Coverage:
 
 - **Algorithm:** a fake flip server drives the algorithm directly, with no temporal server.
 - **Activity:** runs against a mocked HTTP server, one test per kind of response.
