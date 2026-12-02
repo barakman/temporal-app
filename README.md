@@ -2,7 +2,7 @@
 
 This file describes the solution to the assignment given in [ASSIGNMENT.md](ASSIGNMENT.md).
 
-## Components
+## Architecture
 
 ```
        ┌─────────────────────┐
@@ -67,6 +67,13 @@ The workflow then completes, and the temporal server returns the final result to
 
 A progress query takes a shorter path: the server passes it to the worker (step 1), and the
 workflow's answer goes back the same way (step 2), without being recorded in the history.
+
+### Summary
+
+The workflow must be deterministic in order for a worker to be able to rebuild it after a crash.
+The worker can rebuild it by replaying its code against its history, recorded in the temporal server.
+The activities interact with the outside world, and their results are also recorded in that history.
+Thus, replaying the workflow does not require repeating the same interaction with the outside world.
 
 ## Algorithm
 
