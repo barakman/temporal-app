@@ -14,7 +14,7 @@ async def print_progress(workflow: WorkflowHandle) -> None:
     try:
         progress = await workflow.query(
             query=shared.PROGRESS_QUERY_NAME,
-            result_type=shared.Progress
+            result_type=shared.Progress,
         )
     except (RPCError, WorkflowQueryFailedError, WorkflowQueryRejectedError) as error:
         print(
@@ -46,6 +46,8 @@ async def flip_strings(strings: list[str]) -> list[str]:
         id=f"flip-{uuid.uuid4()}",
         task_queue=config.TASK_QUEUE_ID,
     )
+
+    print(f"Workflow {workflow.id} started", file=sys.stderr)
 
     task = asyncio.create_task(
         display_progress(workflow, config.CLIENT_PROGRESS_UPDATE_INTERVAL)

@@ -24,6 +24,7 @@ from exercise import config
 pytestmark = pytest.mark.system
 
 ROOT = Path(__file__).resolve().parent.parent
+STARTED_LINE = re.compile(r"^Workflow flip-[0-9a-f-]{36} started$")
 PROGRESS_LINE = re.compile(r"^(\d+) strings flipped, (\d+) HTTP OK received$")
 NUM_OF_STRINGS = 25  # 3 batches; every round takes the flip server about 5 seconds
 
@@ -124,10 +125,14 @@ def test_client_flips_all_strings_and_reports_consistent_progress(system):
     # stdout: every input string, flipped, in the original order
     assert client.stdout.split() == [string[::-1] for string in strings]
 
-    # stderr: one progress line per update (a query that fails, e.g. before the workflow's
+    # stderr: first the ID of the workflow that was started
+    lines = client.stderr.splitlines()
+    assert lines and STARTED_LINE.match(lines[0]), f"No 'started' line first on stderr: {lines[:1]}"
+
+    # Then one progress line per update (a query that fails, e.g. before the workflow's
     # first task has run, is reported and skipped by the client)
     progress = []
-    for line in client.stderr.splitlines():
+    for line in lines[1:]:
         if line.startswith("Could not query progress"):
             continue
         match = PROGRESS_LINE.match(line)
