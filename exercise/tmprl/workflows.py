@@ -1,7 +1,6 @@
 from datetime import timedelta
-from dataclasses import dataclass
-from exercise import config, algorithm
 from exercise.tmprl import activities
+from exercise import config, shared, algorithm
 
 from temporalio import workflow
 from temporalio.common import RetryPolicy
@@ -21,45 +20,29 @@ RETRY_POLICY = RetryPolicy(
 )
 
 
-@dataclass
-class Params:
-    strings: list[str]
-
-
-@dataclass
-class Result:
-    strings: list[str]
-
-
-@dataclass
-class Progress:
-    strings_flipped: int
-    http_ok_received: int
-
-
-@workflow.defn(name="Flip", sandboxed=False)
+@workflow.defn(name=shared.WORKFLOW_NAME, sandboxed=False)
 class Flip:
     def __init__(self) -> None:
         self._num_of_strings_flipped = 0
         self._num_of_http_ok_received = 0
 
-    @workflow.query
-    def num_of_strings_flipped(self) -> int:
-        return self._num_of_strings_flipped
-
-    @workflow.query
-    def num_of_http_ok_received(self) -> int:
-        return self._num_of_http_ok_received
-
-    @workflow.query
-    def progress(self) -> Progress:
-        return Progress(
+    @workflow.query(name=shared.PROGRESS_QUERY_NAME)
+    def progress(self) -> shared.Progress:
+        return shared.Progress(
             strings_flipped=self._num_of_strings_flipped,
             http_ok_received=self._num_of_http_ok_received,
         )
 
+    @workflow.query(name=shared.NUM_OF_STRINGS_FLIPPED_QUERY_NAME)
+    def num_of_strings_flipped(self) -> int:
+        return self._num_of_strings_flipped
+
+    @workflow.query(name=shared.NUM_OF_HTTP_OK_RECEIVED_QUERY_NAME)
+    def num_of_http_ok_received(self) -> int:
+        return self._num_of_http_ok_received
+
     @workflow.run
-    async def run(self, params: Params) -> Result:
+    async def run(self, params: shared.Params) -> shared.Result:
         invalid_strings = algorithm.get_invalid_strings(params.strings)
         if invalid_strings:
             raise ApplicationError(
@@ -72,7 +55,7 @@ class Flip:
             send_request=self._send_request,
             on_response=self._on_response,
         )
-        return Result(strings=flipped_strings)
+        return shared.Result(strings=flipped_strings)
 
     async def _send_request(self, strings: list[str]) -> list[str]:
         return await workflow.execute_activity(

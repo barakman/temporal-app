@@ -3,7 +3,7 @@ import uuid
 import asyncio
 import contextlib
 
-from exercise import config, tmprl
+from exercise import config, shared
 
 from temporalio.service import RPCError
 from temporalio.client import Client, WorkflowHandle, WorkflowFailureError
@@ -12,7 +12,10 @@ from temporalio.client import WorkflowQueryFailedError, WorkflowQueryRejectedErr
 
 async def print_progress(workflow: WorkflowHandle) -> None:
     try:
-        progress = await workflow.query(tmprl.workflows.Flip.progress)
+        progress = await workflow.query(
+            query=shared.PROGRESS_QUERY_NAME,
+            result_type=shared.Progress
+        )
     except (RPCError, WorkflowQueryFailedError, WorkflowQueryRejectedError) as error:
         print(
             f"Could not query progress "
@@ -37,8 +40,9 @@ async def flip_strings(strings: list[str]) -> list[str]:
     client = await Client.connect(config.TEMPORAL_SERVER_ADDRESS)
 
     workflow = await client.start_workflow(
-        workflow=tmprl.workflows.Flip.run,
-        arg=tmprl.workflows.Params(strings=strings),
+        workflow=shared.WORKFLOW_NAME,
+        arg=shared.Params(strings=strings),
+        result_type=shared.Result,
         id=f"flip-{uuid.uuid4()}",
         task_queue=config.TASK_QUEUE_ID,
     )

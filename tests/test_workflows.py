@@ -10,6 +10,7 @@ from temporalio.exceptions import ActivityError, ApplicationError
 from temporalio.testing import WorkflowEnvironment
 from temporalio.worker import Worker
 
+from exercise import shared
 from exercise.tmprl import workflows
 
 
@@ -58,7 +59,7 @@ async def run_workflow(env: WorkflowEnvironment, fake: FakeFlip, strings: list[s
     ):
         handle = await env.client.start_workflow(
             workflows.Flip.run,
-            workflows.Params(strings=strings),
+            shared.Params(strings=strings),
             id=f"test-{uuid.uuid4()}",
             task_queue=task_queue,
         )
