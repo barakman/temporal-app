@@ -1,0 +1,39 @@
+[tool.poetry]
+name = "exercise"
+version = "0.1.0"
+description = ""
+authors = []
+readme = "README.md"
+
+[tool.poetry.dependencies]
+python = ">=3.11,<3.13"
+fastapi = "^0.115.5"
+uvicorn = "^0.32.1"
+temporalio = "^1.8.0"
+httpx = "^0.28.1"
+
+
+[tool.poetry.group.dev.dependencies]
+black = "^24.10.0"
+mypy = "^1.13.0"
+pylint = "^3.3.1"
+isort = "^5.13.2"
+pytest = "^9.2.0"
+pytest-asyncio = "^1.5.0"
+respx = "^0.23.1"
+
+[build-system]
+requires = ["poetry-core"]
+build-backend = "poetry.core.masonry.api"
+
+[tool.pytest.ini_options]
+pythonpath = ["."]
+testpaths = ["tests"]
+asyncio_mode = "auto"
+asyncio_default_fixture_loop_scope = "session"
+asyncio_default_test_loop_scope = "session"
+markers = ["system: starts every process and runs the real client (slow; run with -m system)"]
+addopts = "-m 'not system'"
+
+[tool.pylint.messages_control]
+disable = "missing-docstring,too-few-public-methods"
