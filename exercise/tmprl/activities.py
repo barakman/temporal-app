@@ -9,8 +9,8 @@ from temporalio.exceptions import ApplicationError
 @activity.defn
 async def flip(strings: list[str]) -> list[str]:
     # Send a request to the flip server and wait for the response
-    async with timeout(config.FLIP_SERVER_CALL_TIMEOUT):
-        async with AsyncClient(timeout=None) as client:
+    async with timeout(config.FLIP_SERVER_CALL_TIMEOUT):  # one limit for the entire call
+        async with AsyncClient(timeout=None) as client:   # no per-phase limits from httpx
             response = await client.post(config.FLIP_SERVER_URL, json=strings)
 
     # Hand the outcome back to the temporal server
